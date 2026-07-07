@@ -12,6 +12,7 @@ Questions
 
   brute force => for(int i=0;i<n;i++){ for(int j=i+1;j<n;j++){...}}
   optimal approach =>
+  ```cpp
   for(int i=n-1;i>=0;i--){
     while(!st.empty() && st.top()<=arr[i]) st.pop();
 
@@ -23,8 +24,8 @@ Questions
       st.push(arr[i])
     }
   }
-  reverse(arr.begin(), arr.end());
-
+  reverse(answer.begin(), answer.end());
+  ```
   this approach ensure a monotonically increasing stack (top to bottom). every time we find a larger number we remove all the previous smaller numbers as they are not usefull any more.
 
  
