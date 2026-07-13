@@ -28,4 +28,56 @@ Questions
   ```
   this approach ensure a monotonically increasing stack (top to bottom). every time we find a larger number we remove all the previous smaller numbers as they are not usefull any more.
 
- 
+2. Next largest element II (circularly nearest greater to right)
+   input => [1,2,1]
+   output=> [2,-1,2]
+
+   brute force => write input twice [1,2,1,1,2,1] and use above broute for to find answer and return the first half
+
+   better approach =>
+   ```cpp
+        vector<int>arr=nums;
+
+        arr.insert(arr.end(), nums.begin(), nums.end());
+
+        vector<int>ans(2*n, -1);
+
+        stack<int>st;
+
+        for(int i=2*n-1;i>=0;i--){
+            while(!st.empty() && st.top()<=arr[i]){
+                st.pop();
+            }
+
+            if(!st.empty()){
+                ans[i]=st.top();
+            }
+
+            st.push(arr[i]);
+        }
+
+        vector<int> firstHalf(ans.begin(),ans.begin()+n);
+
+        return firstHalf;
+   ```
+
+   optimal approach => instead of actually creating an appended array use % to simulate it.
+   ```cpp
+        vector<int>ans(n, -1);
+
+        stack<int>st;
+
+        for(int i=2*n-1;i>=0;i--){
+            while(!st.empty() && st.top()<=nums[i%n]){
+                st.pop();
+            }
+
+            if(i<n && !st.empty()){ // i<n check to only collect first half answer
+                ans[i]=st.top();
+            }
+
+            st.push(nums[i%n]);
+        }
+
+        return ans;
+   ``` 
