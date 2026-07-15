@@ -80,4 +80,114 @@ Questions
         }
 
         return ans;
-   ``` 
+   ```
+
+   3. Largest Rectangle in a histogram
+      <img width="522" height="242" alt="image" src="https://github.com/user-attachments/assets/26b22ec5-e78c-4a9e-8040-e0e70aaaa10a" />
+      i/p = [2,1,5,6,2,3]
+      o/p = 10
+      Brute force
+      
+      For every bar, assume it is the height of the rectangle.
+      Move left until you find a smaller element.
+      Move right until you find a smaller element.
+      Calculate the area.
+      Time Complexity = O(n²)
+      
+      Optimal approach
+      
+      Think of it like the height of the largest rectangle will always be one of the bars.
+      So, for each bar i, find how far it can extend to the left and right while maintaining height hist[i].
+      In other words, for every bar we need to find the nearest smaller element to the left and nearest smaller element to the right.
+      
+      Once we know these two indices,
+      
+      width = rightSmaller - leftSmaller - 1
+      area = width * hist[i]
+      Take the maximum area over all bars.
+           
+      ```cpp
+    int LargestRectangleInHistogram(vector<int>& hist){
+        int n=hist.size();
+
+        vector<int>lowerLeft(n,-1);//index
+        vector<int>lowerRight(n,n);//index
+
+        stack<int>st;//index
+        for(int i=0;i<n;i++){
+            while(!st.empty() && hist[i]<=hist[st.top()]){
+                st.pop();
+            }
+
+            if(!st.empty()){
+                lowerLeft[i]=st.top();
+            }
+
+            st.push(i);
+        }
+
+        stack<int>st1;
+        for(int i=n-1;i>=0;i--){
+            while(!st1.empty() && hist[i]<=hist[st1.top()]){
+                st1.pop();
+            }
+
+            if(!st1.empty()){
+                lowerRight[i]=st1.top();
+            }
+
+            st1.push(i);
+        }
+
+        int maxArea=0;
+
+        for(int i=0;i<n;i++){
+            int area = (i - lowerLeft[i] + lowerRight[i] - i - 1)*hist[i];
+            maxArea = max(area, maxArea);
+        }
+
+        return maxArea;
+    }
+      ```
+
+      4. maximal Rectangle
+      <img width="402" height="322" alt="image" src="https://github.com/user-attachments/assets/710c30f8-e4b5-4fa9-8fb8-3e39753839ef" />
+      i/p = [["1","0","1","0","0"],
+             ["1","0","1","1","1"],
+             ["1","1","1","1","1"],
+             ["1","0","0","1","0"]]
+      o/p = 6
+      Idea
+      
+      The maximal rectangle will always have a base.
+      If we knew where the base was, we could ignore everything below it and treat the problem as Largest Rectangle in Histogram.
+      Since we don't know the base, we try every row as the potential base.
+      For every row, build the histogram of consecutive 1s ending at that row.
+      Run Largest Rectangle in Histogram on that histogram.
+      The maximum among all rows is the answer.
+      
+      ```cpp
+ int maximalRectangle(vector<vector<char>>& matrix) {
+
+        int row=matrix.size();
+        int col=matrix[0].size();
+
+        vector<int> hist(col,0);
+
+        int ans=0;
+
+        for(int i=0;i<row;i++){
+            for(int j=0;j<col;j++){
+                if(matrix[i][j]=='1'){
+                    hist[j]++;
+                }
+                else{
+                    hist[j]=0;
+                }
+            }
+            ans=max(ans,LargestRectangleInHistogram(hist));
+        }
+
+        return ans;
+    }
+```
